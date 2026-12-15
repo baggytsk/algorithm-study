@@ -1,35 +1,23 @@
-// [시간] N < 100 -> O(N^2) 가능
-// [자료구조] 큐
-// [풀이] 남은 시간 넣어두고 계속 빼기
-// [테스트] 
-// 1. [99], [1] -> [1]
-// 2. [1], [100] -> [1]
-// 3. [1, 50, 70, 90], [1, 100, 100, 100] -> [4]
+// [시간복잡도] N <= 100 -> O(N^3) 까지 가능
+// [아이디어] 걸리는 시간 큐에 넣고 빼기
 
 import java.util.*;
 class Solution {
     public int[] solution(int[] progresses, int[] speeds) {
-        List<Integer> answer = new ArrayList<>();
-        Deque<Integer> q = new ArrayDeque<>();
-        
-        for(int i=0; i<progresses.length; i++){
-            int lastTime = (100 - progresses[i])/speeds[i];
-            if((100 - progresses[i])%speeds[i] != 0) lastTime++;
-            q.offer(lastTime);
+        Queue<Integer> q = new ArrayDeque<>();
+        for (int i = 0; i < progresses.length; i++) {
+            int days = (100 - progresses[i] + speeds[i] - 1) / speeds[i];
+            q.offer(days);
         }
         
-        while(!q.isEmpty()){
-            int time = q.poll();
+        List<Integer> result = new ArrayList<>();
+        while (!q.isEmpty()) {
+            int first = q.poll();
             int count = 1;
-            
-            while(!q.isEmpty() && q.peek() <= time){
-                q.poll();
-                count++;
-            }
-            
-            answer.add(count);
+            while (!q.isEmpty() && q.peek() <= first) { q.poll(); count++; }
+            result.add(count);
         }
         
-        return answer.stream().mapToInt(i->i).toArray();
+        return result.stream().mapToInt(Integer::intValue).toArray();
     }
 }
